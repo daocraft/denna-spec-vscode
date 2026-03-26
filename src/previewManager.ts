@@ -2,6 +2,7 @@ import * as vscode from 'vscode';
 import type { DennaSpec } from './denna/types';
 import { renderDocument, renderErrorDocument } from './html/previewHtml';
 import { SchemaCache } from './schemaCache';
+import { findJsonPathRange } from './jsonPathFinder';
 
 export class PreviewManager {
   private panel: vscode.WebviewPanel | null = null;
@@ -22,12 +23,18 @@ export class PreviewManager {
         'dennaSpecPreview',
         this.getTitle(document),
         { viewColumn: vscode.ViewColumn.Beside, preserveFocus: true },
-        { enableScripts: false, retainContextWhenHidden: true }
+        { enableScripts: true, retainContextWhenHidden: true }
       );
 
       this.panel.onDidDispose(() => {
         this.panel = null;
         this.currentDocument = null;
+      }, null, this.disposables);
+
+      this.panel.webview.onDidReceiveMessage((msg) => {
+        if (msg.type === 'revealPath') {
+          this.revealJsonPath(msg.path);
+        }
       }, null, this.disposables);
     }
 
@@ -56,6 +63,25 @@ export class PreviewManager {
     this.currentDocument = doc;
     this.panel.title = this.getTitle(doc);
     await this.updateContent(doc);
+  }
+
+  private async revealJsonPath(path: string): Promise<void> {
+    if (!this.currentDocument) return;
+
+    const text = this.currentDocument.getText();
+    const range = findJsonPathRange(text, path);
+    if (!range) return;
+
+    const startPos = this.currentDocument.positionAt(range.start);
+    const endPos = this.currentDocument.positionAt(range.end);
+    const vscodeRange = new vscode.Range(startPos, endPos);
+
+    const editor = await vscode.window.showTextDocument(
+      this.currentDocument,
+      { viewColumn: vscode.ViewColumn.One, preserveFocus: false }
+    );
+    editor.selection = new vscode.Selection(startPos, endPos);
+    editor.revealRange(vscodeRange, vscode.TextEditorRevealType.InCenter);
   }
 
   private async updateContent(document: vscode.TextDocument): Promise<void> {

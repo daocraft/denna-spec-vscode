@@ -23,7 +23,7 @@
     "menus": {
       "editor/title": [
         {
-          "when": "resourceFilename =~ /\\\\.denna-spec\\\\.json$/",
+          "when": "resourceFilename =~ /\\.denna-spec\\.json$/",
           "command": "dennaSpec.openPreview",
           "group": "navigation"
         }
