@@ -1,0 +1,48 @@
+{
+  "name": "denna-spec-preview",
+  "displayName": "Denna Spec Preview",
+  "description": "Rich preview for .denna-spec.json files",
+  "version": "0.1.0",
+  "publisher": "amatsu",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": ["Other"],
+  "activationEvents": [
+    "onLanguage:json"
+  ],
+  "main": "./dist/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "dennaSpec.openPreview",
+        "title": "Denna: Open Spec Preview",
+        "icon": "$(open-preview)"
+      }
+    ],
+    "menus": {
+      "editor/title": [
+        {
+          "when": "resourceFilename =~ /\\\\.denna-spec\\\\.json$/",
+          "command": "dennaSpec.openPreview",
+          "group": "navigation"
+        }
+      ]
+    }
+  },
+  "scripts": {
+    "build": "node esbuild.config.mjs",
+    "watch": "node esbuild.config.mjs --watch",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "package": "vsce package"
+  },
+  "devDependencies": {
+    "@types/vscode": "^1.85.0",
+    "@types/node": "^20.0.0",
+    "esbuild": "^0.25.0",
+    "typescript": "^5.9.0",
+    "vitest": "^3.0.0",
+    "@vscode/vsce": "^3.0.0"
+  }
+}
