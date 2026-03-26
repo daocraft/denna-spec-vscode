@@ -3,18 +3,18 @@ import { renderAllocations } from '../../src/html/allocationsTable';
 
 describe('renderAllocations', () => {
   it('returns empty string for null', () => {
-    expect(renderAllocations(null)).toBe('');
+    expect(renderAllocations(null, '')).toBe('');
   });
 
   it('returns empty string for empty object', () => {
-    expect(renderAllocations({})).toBe('');
+    expect(renderAllocations({}, '')).toBe('');
   });
 
   it('renders table with chain name and count', () => {
     const allocs = {
       ethereum: [{ protocol: 'SparkLend', type: 'atoken', underlying: 'DAI' }],
     };
-    const html = renderAllocations(allocs);
+    const html = renderAllocations(allocs, '');
     expect(html).toContain('ethereum');
     expect(html).toContain('1 allocation');
     expect(html).toContain('SparkLend');
@@ -29,7 +29,7 @@ describe('renderAllocations', () => {
         contract: { value: '0xabcdef1234567890abcdef1234567890abcdef12', format: 'evm' },
       }],
     };
-    const html = renderAllocations(allocs);
+    const html = renderAllocations(allocs, '');
     expect(html).toContain('0xabcdef1234567890abcdef1234567890abcdef12');
   });
 
@@ -40,7 +40,7 @@ describe('renderAllocations', () => {
         address: '0x1234567890abcdef1234567890abcdef12345678',
       }],
     };
-    const html = renderAllocations(allocs);
+    const html = renderAllocations(allocs, '');
     expect(html).toContain('0x1234567890abcdef1234567890abcdef12345678');
   });
 
@@ -48,7 +48,7 @@ describe('renderAllocations', () => {
     const allocs = {
       base: [{ protocol: 'Test', notes: 'Some important note' }],
     };
-    const html = renderAllocations(allocs);
+    const html = renderAllocations(allocs, '');
     expect(html).toContain('Some important note');
   });
 
@@ -56,14 +56,14 @@ describe('renderAllocations', () => {
     const allocs = {
       ethereum: [{ protocol: 'Test', activeFromBlock: 12345678 }],
     };
-    const html = renderAllocations(allocs);
+    const html = renderAllocations(allocs, '');
     expect(html).toContain('active from block');
     expect(html).toContain('12345678');
   });
 
   it('renders dash for missing fields', () => {
     const allocs = { ethereum: [{ protocol: 'Test' }] };
-    const html = renderAllocations(allocs);
+    const html = renderAllocations(allocs, '');
     // Type, Underlying, Address columns should show dashes
     const dashCount = (html.match(/spec-dash/g) || []).length;
     expect(dashCount).toBeGreaterThanOrEqual(3);
@@ -73,7 +73,7 @@ describe('renderAllocations', () => {
     const allocs = {
       ethereum: [{ protocol: 'A' }, { protocol: 'B' }],
     };
-    const html = renderAllocations(allocs);
+    const html = renderAllocations(allocs, '');
     expect(html).toContain('2 allocations');
   });
 
@@ -82,7 +82,7 @@ describe('renderAllocations', () => {
       ethereum: [{ protocol: 'A' }],
       base: [{ protocol: 'B' }],
     };
-    const html = renderAllocations(allocs);
+    const html = renderAllocations(allocs, '');
     const hueMatches = html.match(/oklch\(0\.65 0\.12 (\d+)\)/g);
     expect(hueMatches).not.toBeNull();
     expect(hueMatches!.length).toBeGreaterThanOrEqual(2);

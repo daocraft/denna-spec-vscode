@@ -15,30 +15,31 @@ function formatDate(date: string): string {
 
 export function renderMetadata(metadata: SpecMetadata): string {
   if (!metadata) return '';
+  const p = 'metadata';
 
   const name = escapeHtml(metadata.name ?? 'Untitled Spec');
-  const id = metadata.id ? `<p class="spec-meta-id">${escapeHtml(metadata.id)}</p>` : '';
+  const id = metadata.id ? `<p class="spec-meta-id" data-json-path="${p}.id">${escapeHtml(metadata.id)}</p>` : '';
 
   const badges: string[] = [];
   if (metadata.kind) {
-    badges.push(`<span class="spec-badge spec-badge-kind">${escapeHtml(metadata.kind)}</span>`);
+    badges.push(`<span class="spec-badge spec-badge-kind" data-json-path="${p}.kind">${escapeHtml(metadata.kind)}</span>`);
   }
   if (metadata.version) {
-    badges.push(`<span class="spec-badge spec-badge-version">v${escapeHtml(metadata.version)}</span>`);
+    badges.push(`<span class="spec-badge spec-badge-version" data-json-path="${p}.version">v${escapeHtml(metadata.version)}</span>`);
   }
   const badgesHtml = badges.length > 0 ? `<div class="spec-badges">${badges.join('')}</div>` : '';
 
   const description = metadata.description
-    ? `<p class="spec-meta-description">${escapeHtml(metadata.description)}</p>`
+    ? `<p class="spec-meta-description" data-json-path="${p}.description">${escapeHtml(metadata.description)}</p>`
     : '';
 
   const metaItems: string[] = [];
   if (metadata.lastUpdated) {
-    metaItems.push(`<span class="spec-meta-date">${escapeHtml(formatDate(metadata.lastUpdated))}</span>`);
+    metaItems.push(`<span class="spec-meta-date" data-json-path="${p}.lastUpdated">${escapeHtml(formatDate(metadata.lastUpdated))}</span>`);
   }
   if (metadata.tags && metadata.tags.length > 0) {
     const tagHtml = metadata.tags
-      .map((tag) => `<span class="spec-badge-tag">${escapeHtml(tag)}</span>`)
+      .map((tag, i) => `<span class="spec-badge-tag" data-json-path="${p}.tags.${i}">${escapeHtml(tag)}</span>`)
       .join('');
     metaItems.push(`<div class="spec-badges">${tagHtml}</div>`);
   }
@@ -46,12 +47,12 @@ export function renderMetadata(metadata: SpecMetadata): string {
 
   let refsHtml = '';
   if (metadata.source?.references && metadata.source.references.length > 0) {
-    const refItems = metadata.source.references.map((ref) => {
+    const refItems = metadata.source.references.map((ref, i) => {
       if (ref.startsWith('http')) {
         const display = escapeHtml(ref.replace(/^https?:\/\//, ''));
-        return `<a href="${escapeHtml(ref)}" class="spec-meta-ref-link">${display}</a>`;
+        return `<a href="${escapeHtml(ref)}" class="spec-meta-ref-link" data-json-path="${p}.source.references.${i}">${display}</a>`;
       }
-      return `<span class="spec-meta-ref-text">${escapeHtml(ref)}</span>`;
+      return `<span class="spec-meta-ref-text" data-json-path="${p}.source.references.${i}">${escapeHtml(ref)}</span>`;
     });
     refsHtml = `
       <div class="spec-meta-refs">
@@ -61,12 +62,12 @@ export function renderMetadata(metadata: SpecMetadata): string {
   }
 
   return `
-    <div class="spec-card">
+    <div class="spec-card" data-json-path="${p}">
       <div class="spec-card-accent"></div>
       <div class="spec-card-body">
         <div class="spec-meta-header">
           <div>
-            <div class="spec-meta-name">${name}</div>
+            <div class="spec-meta-name" data-json-path="${p}.name">${name}</div>
             ${id}
           </div>
           ${badgesHtml}

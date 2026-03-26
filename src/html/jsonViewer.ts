@@ -4,6 +4,11 @@ import { getSchemaTypeHint } from '../denna/schema';
 import type { Rate, Amount, Duration } from '../denna/types';
 import { escapeHtml } from './escapeHtml';
 
+function pathAttr(schemaPath: (string | number)[]): string {
+  if (schemaPath.length === 0) return '';
+  return ` data-json-path="${escapeHtml(schemaPath.join('.'))}"`;
+}
+
 type NodeType =
   | 'null' | 'boolean' | 'number' | 'string' | 'date'
   | 'rate' | 'amount' | 'duration' | 'address'
@@ -67,15 +72,15 @@ export function renderJsonValue(
 
   switch (type) {
     case 'null':
-      return `<span class="json-null">null</span>`;
+      return `<span class="json-null"${pathAttr(schemaPath)}>null</span>`;
 
     case 'boolean':
       return value
-        ? `<span class="json-bool-true">true</span>`
-        : `<span class="json-bool-false">false</span>`;
+        ? `<span class="json-bool-true"${pathAttr(schemaPath)}>true</span>`
+        : `<span class="json-bool-false"${pathAttr(schemaPath)}>false</span>`;
 
     case 'number':
-      return `<span class="json-number">${value as number}</span>`;
+      return `<span class="json-number"${pathAttr(schemaPath)}>${value as number}</span>`;
 
     case 'date': {
       const dateStr = value as string;
@@ -87,36 +92,36 @@ export function renderJsonValue(
       } catch {
         formatted = dateStr;
       }
-      return `<span class="json-date">${escapeHtml(formatted)}</span>`;
+      return `<span class="json-date"${pathAttr(schemaPath)}>${escapeHtml(formatted)}</span>`;
     }
 
     case 'string': {
       const str = value as string;
       if (str.length > 100 || str.includes('\n')) {
-        return `<span class="json-string json-string-long">${escapeHtml(str)}</span>`;
+        return `<span class="json-string json-string-long"${pathAttr(schemaPath)}>${escapeHtml(str)}</span>`;
       }
-      return `<span class="json-string">${escapeHtml(str)}</span>`;
+      return `<span class="json-string"${pathAttr(schemaPath)}>${escapeHtml(str)}</span>`;
     }
 
     case 'rate':
-      return `<span class="denna-rate">${escapeHtml(formatRate(value as Rate))}</span>`;
+      return `<span class="denna-rate"${pathAttr(schemaPath)}>${escapeHtml(formatRate(value as Rate))}</span>`;
 
     case 'amount':
-      return `<span class="denna-amount">${escapeHtml(formatAmount(value as Amount))}</span>`;
+      return `<span class="denna-amount"${pathAttr(schemaPath)}>${escapeHtml(formatAmount(value as Amount))}</span>`;
 
     case 'duration':
-      return `<span class="denna-duration">${escapeHtml(formatDuration(value as Duration))}</span>`;
+      return `<span class="denna-duration"${pathAttr(schemaPath)}>${escapeHtml(formatDuration(value as Duration))}</span>`;
 
     case 'address': {
       const addr = value as { value: string; format: string };
-      return `<span class="json-address"><span class="json-address-format">${escapeHtml(addr.format)}:</span> ${escapeHtml(addr.value)}</span>`;
+      return `<span class="json-address"${pathAttr(schemaPath)}><span class="json-address-format">${escapeHtml(addr.format)}:</span> ${escapeHtml(addr.value)}</span>`;
     }
 
     case 'primitive-array': {
       const arr = value as unknown[];
       if (arr.length === 0) return `<span class="json-empty">empty</span>`;
-      const items = arr.map((item) =>
-        `<span class="json-primitive-item">${item === null ? 'null' : escapeHtml(String(item))}</span>`
+      const items = arr.map((item, i) =>
+        `<span class="json-primitive-item"${pathAttr([...schemaPath, i])}>${item === null ? 'null' : escapeHtml(String(item))}</span>`
       ).join('');
       return `<div class="json-primitive-array">${items}</div>`;
     }
@@ -125,12 +130,12 @@ export function renderJsonValue(
       const arr = value as unknown[];
       const columns = getTableColumns(arr);
       const headerCells = columns.map((col) => `<th>${escapeHtml(col)}</th>`).join('');
-      const rows = arr.map((row) => {
+      const rows = arr.map((row, rowIdx) => {
         const rowObj = row as Record<string, unknown>;
         const cells = columns.map((col) =>
-          `<td>${renderJsonValue(rowObj[col] ?? null, 2, schema, [...schemaPath, 0, col])}</td>`
+          `<td>${renderJsonValue(rowObj[col] ?? null, 2, schema, [...schemaPath, rowIdx, col])}</td>`
         ).join('');
-        return `<tr>${cells}</tr>`;
+        return `<tr${pathAttr([...schemaPath, rowIdx])}>${cells}</tr>`;
       }).join('');
       return `
         <div class="spec-table-wrapper" style="margin-top:4px">
@@ -159,7 +164,7 @@ export function renderJsonValue(
       if (entries.length === 0) return `<span class="json-empty">{}</span>`;
       const items = entries.map(([k, v]) => `
         <div class="json-key-value">
-          <span class="json-key">${escapeHtml(k)}</span>
+          <span class="json-key"${pathAttr([...schemaPath, k])}>${escapeHtml(k)}</span>
           <div class="json-value">${renderJsonValue(v, depth + 1, schema, [...schemaPath, k])}</div>
         </div>`
       ).join('');

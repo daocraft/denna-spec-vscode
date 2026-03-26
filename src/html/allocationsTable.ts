@@ -26,12 +26,12 @@ function protocolHue(name: string): number {
   return h;
 }
 
-function renderAllocationTable(chain: string, allocs: unknown[]): string {
+function renderAllocationTable(chain: string, allocs: unknown[], basePath: string): string {
   const hue = chainHue(chain);
   const count = allocs.length;
   const plural = count !== 1 ? 's' : '';
 
-  const rows = allocs.map((rawAlloc) => {
+  const rows = allocs.map((rawAlloc, index) => {
     const alloc = rawAlloc as Record<string, unknown>;
     const protocol = String(alloc.protocol ?? '');
     const type = alloc.type as string | undefined;
@@ -41,19 +41,19 @@ function renderAllocationTable(chain: string, allocs: unknown[]): string {
     const pHue = protocolHue(protocol || 'unknown');
 
     const protocolCell = protocol
-      ? `<td style="font-weight:500"><span class="spec-table-protocol-dot" style="background:oklch(0.65 0.12 ${pHue})"></span>${escapeHtml(protocol)}</td>`
+      ? `<td data-json-path="${basePath}.${index}.protocol" style="font-weight:500"><span class="spec-table-protocol-dot" style="background:oklch(0.65 0.12 ${pHue})"></span>${escapeHtml(protocol)}</td>`
       : `<td><span class="spec-dash">&mdash;</span></td>`;
     const typeCell = type
-      ? `<td><span class="spec-table-mono">${escapeHtml(type)}</span></td>`
+      ? `<td data-json-path="${basePath}.${index}.type"><span class="spec-table-mono">${escapeHtml(type)}</span></td>`
       : `<td><span class="spec-dash">&mdash;</span></td>`;
     const underlyingCell = underlying
-      ? `<td><span class="spec-table-asset">${escapeHtml(underlying)}</span></td>`
+      ? `<td data-json-path="${basePath}.${index}.underlying"><span class="spec-table-asset">${escapeHtml(underlying)}</span></td>`
       : `<td><span class="spec-dash">&mdash;</span></td>`;
     const addrCell = addr
       ? `<td><span class="spec-table-addr">${escapeHtml(addr)}</span></td>`
       : `<td><span class="spec-dash">&mdash;</span></td>`;
     const notesCell = notes
-      ? `<td class="spec-table-notes">${escapeHtml(notes)}</td>`
+      ? `<td class="spec-table-notes" data-json-path="${basePath}.${index}.notes">${escapeHtml(notes)}</td>`
       : `<td><span class="spec-dash">&mdash;</span></td>`;
 
     let extraRow = '';
@@ -64,12 +64,12 @@ function renderAllocationTable(chain: string, allocs: unknown[]): string {
         </tr>`;
     }
 
-    return `<tr>${protocolCell}${typeCell}${underlyingCell}${addrCell}${notesCell}</tr>${extraRow}`;
+    return `<tr data-json-path="${basePath}.${index}">${protocolCell}${typeCell}${underlyingCell}${addrCell}${notesCell}</tr>${extraRow}`;
   }).join('');
 
   return `
     <div class="spec-table-wrapper">
-      <div class="spec-table-header">
+      <div class="spec-table-header" data-json-path="${basePath}">
         <div class="spec-table-header-accent" style="background:oklch(0.65 0.12 ${hue})"></div>
         <span class="spec-table-header-title">${escapeHtml(chain)}</span>
         <span class="spec-table-header-count">${count} allocation${plural}</span>
@@ -89,16 +89,17 @@ function renderAllocationTable(chain: string, allocs: unknown[]): string {
     </div>`;
 }
 
-export function renderAllocations(allocations: Record<string, unknown[]> | null): string {
+export function renderAllocations(allocations: Record<string, unknown[]> | null, pathPrefix: string): string {
   if (!allocations || Object.keys(allocations).length === 0) return '';
+  const allocBase = pathPrefix ? `${pathPrefix}.allocations` : 'allocations';
 
   const tables = Object.entries(allocations)
-    .map(([chain, allocs]) => renderAllocationTable(chain, allocs))
+    .map(([chain, allocs]) => renderAllocationTable(chain, allocs, `${allocBase}.${chain}`))
     .join('');
 
   return `
     <div>
-      <div class="spec-section-title">Allocations</div>
+      <div class="spec-section-title" data-json-path="${allocBase}">Allocations</div>
       <div style="display:flex;flex-direction:column;gap:12px">${tables}</div>
     </div>`;
 }

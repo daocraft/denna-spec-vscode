@@ -3,18 +3,18 @@ import { renderAddressClassifications } from '../../src/html/addressClassificati
 
 describe('renderAddressClassifications', () => {
   it('returns empty string for null', () => {
-    expect(renderAddressClassifications(null)).toBe('');
+    expect(renderAddressClassifications(null, '')).toBe('');
   });
 
   it('returns empty string for empty object', () => {
-    expect(renderAddressClassifications({})).toBe('');
+    expect(renderAddressClassifications({}, '')).toBe('');
   });
 
   it('renders category header', () => {
     const data = {
       wallets: [{ address: '0x1234567890abcdef1234567890abcdef12345678', label: 'Treasury' }],
     };
-    const html = renderAddressClassifications(data);
+    const html = renderAddressClassifications(data, '');
     expect(html).toContain('wallets');
   });
 
@@ -22,7 +22,7 @@ describe('renderAddressClassifications', () => {
     const data = {
       contracts: [{ address: '0xabcdef1234567890abcdef1234567890abcdef12', label: 'Vault' }],
     };
-    const html = renderAddressClassifications(data);
+    const html = renderAddressClassifications(data, '');
     expect(html).toContain('Vault');
     expect(html).toContain('0xabcdef1234567890abcdef1234567890abcdef12');
   });
@@ -34,7 +34,7 @@ describe('renderAddressClassifications', () => {
         label: 'Proxy',
       }],
     };
-    const html = renderAddressClassifications(data);
+    const html = renderAddressClassifications(data, '');
     expect(html).toContain('Proxy');
     expect(html).toContain('0xdeadbeef12345678deadbeef12345678deadbeef');
   });
@@ -43,7 +43,7 @@ describe('renderAddressClassifications', () => {
     const data = {
       misc: [{ address: '0x1111111111111111111111111111111111111111' }],
     };
-    const html = renderAddressClassifications(data);
+    const html = renderAddressClassifications(data, '');
     expect(html).toContain('0x1111111111111111111111111111111111111111');
   });
 });

@@ -279,5 +279,21 @@ export function getStyles(): string {
 
     /* Dash placeholder */
     .spec-dash { color: var(--vscode-descriptionForeground); opacity: 0.4; }
+
+    /* Click-to-source navigation */
+    [data-json-path] {
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    [data-json-path]:hover {
+      background: color-mix(in srgb, var(--vscode-textLink-foreground) 8%, transparent);
+      border-radius: 3px;
+    }
+    .spec-section-title[data-json-path]:hover,
+    .json-key[data-json-path]:hover {
+      text-decoration: underline;
+      text-decoration-color: var(--vscode-textLink-foreground);
+      text-underline-offset: 2px;
+    }
   `;
 }
