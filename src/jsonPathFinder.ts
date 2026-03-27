@@ -109,9 +109,9 @@ function findPathInText(text: string, segments: string[]): JsonRange | null {
 
         if (key === seg) {
           if (isLast) {
-            const rangeStart = keyStart;
+            const valueStart = pos;
             skipValue();
-            return { start: rangeStart, end: pos };
+            return { start: valueStart, end: pos };
           } else {
             return navigate(segIdx + 1);
           }

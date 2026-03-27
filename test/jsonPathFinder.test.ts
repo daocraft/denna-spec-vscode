@@ -11,19 +11,22 @@ const SIMPLE = JSON.stringify({
 }, null, 2);
 
 describe('findJsonPathRange', () => {
-  it('finds a top-level key', () => {
+  it('finds a top-level key (value only)', () => {
     const range = findJsonPathRange(SIMPLE, 'metadata');
     expect(range).not.toBeNull();
     const slice = SIMPLE.slice(range!.start, range!.end);
-    expect(slice).toContain('"metadata"');
+    // Value only — should contain the object, not the key
+    expect(slice).toContain('"name"');
+    expect(slice).toContain('Spark');
+    expect(slice).not.toContain('"metadata"');
   });
 
-  it('finds a nested key', () => {
+  it('finds a nested key (value only)', () => {
     const range = findJsonPathRange(SIMPLE, 'metadata.name');
     expect(range).not.toBeNull();
     const slice = SIMPLE.slice(range!.start, range!.end);
-    expect(slice).toContain('"name"');
     expect(slice).toContain('Spark');
+    expect(slice).not.toContain('"name"');
   });
 
   it('finds an array element by index', () => {
@@ -33,20 +36,20 @@ describe('findJsonPathRange', () => {
     expect(slice).toContain('Ethereum');
   });
 
-  it('finds a key inside an array element', () => {
+  it('finds a key inside an array element (value only)', () => {
     const range = findJsonPathRange(SIMPLE, 'chains.1.name');
     expect(range).not.toBeNull();
     const slice = SIMPLE.slice(range!.start, range!.end);
-    expect(slice).toContain('"name"');
     expect(slice).toContain('Base');
+    expect(slice).not.toContain('"name"');
   });
 
-  it('finds deeply nested key', () => {
+  it('finds deeply nested key (value only)', () => {
     const range = findJsonPathRange(SIMPLE, 'rates.ssr.unit');
     expect(range).not.toBeNull();
     const slice = SIMPLE.slice(range!.start, range!.end);
-    expect(slice).toContain('"unit"');
     expect(slice).toContain('bps');
+    expect(slice).not.toContain('"unit"');
   });
 
   it('returns null for nonexistent path', () => {
@@ -69,7 +72,7 @@ describe('findJsonPathRange', () => {
     const range = findJsonPathRange(wrapped, 'parameters.chains.0.name');
     expect(range).not.toBeNull();
     const slice = wrapped.slice(range!.start, range!.end);
-    expect(slice).toContain('"name"');
     expect(slice).toContain('Eth');
+    expect(slice).not.toContain('"name"');
   });
 });
