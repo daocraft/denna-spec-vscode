@@ -4,6 +4,11 @@
   "description": "Rich preview for .denna-spec.json files",
   "version": "0.1.0",
   "publisher": "amatsu",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/amatsu/denna-spec-vscode"
+  },
   "engines": {
     "vscode": "^1.85.0"
   },
